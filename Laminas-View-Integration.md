@@ -16,7 +16,7 @@ Change view configuration file in your project.
 ```php
 <?php
 
-namespace <ProjectNamespace>
+namespace <ProjectNamespace>;
 
 return [
     "view" => [
