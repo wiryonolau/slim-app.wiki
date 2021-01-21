@@ -1,11 +1,9 @@
-===== Laminas View Integration =====
-
-To integrate with Laminas View and PhpRenderer, add below configuration and class to your project.
-Remember to change <ProjectNamespace> to your root namespace.
+To integrate with Laminas View and PhpRenderer, add below configuration and class to your project.   
+Remember to change **\<ProjectNamespace\>** to your root namespace.
 
 By using Laminas View you can fully use Laminas Form in your project. All form helper will be available except for csrf.
 
-CsrfHelper is coupled tightly with Laminas Session which also coupled tightly with their Laminas Dependency Container.
+CsrfHelper is coupled tightly with Laminas Session which also coupled tightly with their Laminas Dependency Container.   
 Laminas Dependency Container not compatible with PSR container, so it is not supported.
 
 Install composer dependency 
@@ -194,4 +192,5 @@ class LaminasPhpRendererFactory {
         return $renderer;
     }
 }
+?>
 ```
