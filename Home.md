@@ -5,14 +5,15 @@ Slim4 framework application wrapper with basic functionality and configurable us
 Component:
 - **Application**  
   Application bootstrap. Can handle both http and console
-- **Session Middleware**   
-  A Symfony base session manager using symfony/session
-- **Csrf Middleware**   
-  A Csrf middleware using symfony/session
-- **AssetManager Middleware**   
-  An asset manager to load asset outside public folder, cache using symfony/cache
-- **Guard Middleware**   
-  Basic Authorization library guarding route with action and HTTP method. Require to implement your own *Identity Provider Class* and *Role Provider Class*
+- **Middleware**
+  - **Session Middleware**   
+    A Symfony base session manager using symfony/session
+  - **Csrf Middleware**   
+    A Csrf middleware using symfony/session
+  - **AssetManager Middleware**   
+    An asset manager to load asset outside public folder, cache using symfony/cache
+  - **Guard Middleware**   
+    Basic Authorization library guarding route with action and HTTP method. Require to implement your own **Identity Provider Class** and **Role Provider Class**
 - **View**   
   A View class complete with PhpRenderer and view helper. The class will be injected automatically to all Action during application bootstrap.
 - **Console**   
@@ -46,8 +47,13 @@ project
 ```
 
 ### Basic Usage ###
+
 ```php
 <?php
+# Put in public/index.php
+
+require_once __DIR__."/../vendor/autoload.php";
+
 $app = Itseasy\Application();
 $app->setConfigPath([
     __DIR__.'/config/*.config.php'
@@ -64,23 +70,36 @@ Routing are define in route.config.php using array, the layout are similar to ze
 <?php
 return [
     "routes" => [
-        "name" => [
+        "routename1" => [  // Route name will be set using setName, the name its optional
             "route" => "/", // Slim Route format
             "method" => ["GET"], // HTTP Method default GET if not specify.
             "options" => [
                 "action" => Action\Dashboard\Dashboard::action, // Action Class
-                "arguments" => [], // Additional arguments
-                "middleware" => "" // Glue middleware to this route
+                "arguments" => [], // Additional arguments, can be retrieve in middleware using getArgument
+                "middleware" => "" // Glue single middleware to this route
             ],
             "child_routes" => [
-                // Repeat routes
+                // Array of route ( same format )
             ]
-        ]
+        ],
+        "routename2  => [
+            "route" => "/test",
+            "options" => [
+                "redirect" => "/redirect/full/route" // Redirect this route to another, must use full route
+            ],
+            "child_routes" => [
+                // Redirect also support child route
+            ]
+        ],
     ]
 ];
 ?>
 ```
-All action need to be specify in the action factories before using it here
+All action need to be specify in the action factories before using it in the route.config.php.   
+All route configuration will be register to slim application using **map** function.   
+A child_routes will be register using **group** function to slim application.
+
+For further usage check [https://www.slimframework.com/docs/v4/objects/routing.html](https://www.slimframework.com/docs/v4/objects/routing.html)
 
 ### Middleware ###
 
@@ -102,12 +121,16 @@ return [
 ];
 ?>
 ```
-Special Middleware
+
+Special Builtin Middleware
 - built in **Itseasy\Session\SessionMiddleware** must be put before **Slim\Middleware\RoutingMiddleware**
 - built in **Itseasy\Guard\RouteGuardMiddleware** must be put before **Itseasy\Session\SessionMiddleware**
 - built in **Itseasy\Csrf\CsrfMiddleware** must be put before **Itseasy\Session\SessionMiddleware**
 
 All custom middleware need to be specify first in the service factories before using it here
+
+Middleware are run using LIFO from Request to Action then FIFO from Action to Response.   
+To skip middleware execution you can utilize throw and catch a custom exception.
 
 ### Dependency Injection ###
 
@@ -121,7 +144,8 @@ PHP-DI will register all factory definition from this array
 |$config["view_helper"]["factories"]|
 |$config["action"]["factories"]|
 
-Config are register inside PHP-DI by default, and can be retrieve using below code in factory class
+Config are register inside PHP-DI by default, and can be retrieve using below code in factory class.   
+Currently doesn't support custom config class. Will be updated in the future.
 ```php
 <?php
 $config = $container->get("Config")->getConfig();
@@ -130,10 +154,17 @@ $config = $container->get("Config")->getConfig();
 
 ### Console Application ###
 
+Console is run using symfony console.   
+The Application class will read console configuration and setup the command.
+
 ```php
 <?php
+# Put in bin/<script_name>.php
+
+require_once __DIR__."/../vendor/autoload.php";
+
 $app = Itseasy\Application();
-$app->setApplicationType(Itseasy\Application::APP_CONSOLE);
+$app->setApplicationType(Itseasy\Application::APP_CONSOLE); // Mark application as console
 $app->setConfigPath([
     __DIR__.'/config/*.config.php'
 ]);
@@ -215,8 +246,8 @@ return [
 
 return [
     "view" => [
-        "class" => View\View::class,
-        "renderer" => View\Renderer\PhpRenderer::class,
+        "class" => View\View::class, // You can use your custom View class here
+        "renderer" => View\Renderer\PhpRenderer::class, // You can use your custom renderer class here
         "default_layout" => "layout/layout",
         "error_layout" => "layout/error",
         "default_template_suffix" => "phtml",
