@@ -27,6 +27,9 @@ All middleware are optionals
 
 ```
 project
+    - bin
+        - project
+        - project.php
     - asset
     - config
         - action.config.php
