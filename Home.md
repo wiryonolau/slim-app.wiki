@@ -66,11 +66,12 @@ $app->run();
 
 Routing are define in route.config.php using array, the layout are similar to zend configuration. Example
 
+General Route format
 ```php
 <?php
 return [
     "routes" => [
-        "routename1" => [  // Route name will be set using setName, the name its optional
+        "routename" => [  // Route name will be set using setName, the name its optional
             "route" => "/", // Slim Route format
             "method" => ["GET"], // HTTP Method default GET if not specify.
             "options" => [
@@ -82,7 +83,16 @@ return [
                 // Array of route ( same format )
             ]
         ],
-        "routename2  => [
+    ]
+];
+```
+
+Redirect Route format
+```php
+<?php
+return [
+    "routes" => [
+        "routename"  => [
             "route" => "/test",
             "options" => [
                 "redirect" => "/redirect/full/route" // Redirect this route to another, must use full route
@@ -93,8 +103,10 @@ return [
         ],
     ]
 ];
-?>
 ```
+
+Both General and Redirect Route format can have both child_routes format
+
 All action need to be specify in the action factories before using it in the route.config.php.   
 All route configuration will be register to slim application using **map** function.   
 A child_routes will be register using **group** function to slim application.
