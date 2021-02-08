@@ -9,6 +9,10 @@ Laminas Dependency Container not compatible with PSR container, so it is not sup
 Install composer dependency 
 ```bash
 composer require laminas/laminas-view
+# to use laminas Form and FormHelper
+composer require laminas/laminas-form
+composer require --ignore-platform-reqs laminas/laminas-escaper
+composer require --ignore-platform-reqs laminas/laminas-i18n
 ```
 
 Change view configuration file in your project.
