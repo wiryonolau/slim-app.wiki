@@ -146,6 +146,37 @@ class LaminasView implements ViewInterface
         $response->getBody()->write($this->view->render($layoutModel));
         return $response;
     }
+
+    public function renderJson(Response $response, array $variables = [], ?int $id = null) : Response {
+        $jsonModel = new LaminasViewModel();
+        $jsonModel->setTemplate("layout/json");
+        $jsonModel->setOption('has_parent', true);
+
+        try {
+            $variables = [
+                "content" => json_encode([
+                    "jsonrpc" => "2.0",
+                    "id" => (is_null($id) ? time() : $id),
+                    "result" => $variables
+                ])
+            ];
+        } catch (Exception $e) {
+            $variables = [
+                "content" => json_encode([
+                    "jsonrpc" => "2.0",
+                    "id" => (is_null($id) ? time() : $id),
+                    "error" => [
+                        "code" => -32603,
+                        "message" => $e->getMessage()
+                    ]
+                ])
+            ];
+        }
+        
+        $jsonModel->setVariables($variables);
+        $response->getBody()->write($this->view->render($jsonModel));
+        return $response->withHeader("Content-type", "application/json");
+    }
 }
 ?>
 ```
