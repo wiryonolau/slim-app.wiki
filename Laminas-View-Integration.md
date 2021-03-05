@@ -6,13 +6,15 @@ By using Laminas View you can fully use Laminas Form in your project. All form h
 CsrfHelper is coupled tightly with Laminas Session which also coupled tightly with their Laminas Dependency Container.   
 Laminas Dependency Container not compatible with PSR container, so it is not supported.
 
-Install composer dependency 
+Install composer dependency.
 ```bash
-composer require laminas/laminas-view
-# to use laminas Form and FormHelper
+composer require --ignore-platform-reqs laminas/laminas-view
+
+# laminas-form require php-intl extension installed. 
+# To skip composer from checking the extension use --ignore-platform-reqs
 composer require laminas/laminas-form
-composer require --ignore-platform-reqs laminas/laminas-escaper
-composer require --ignore-platform-reqs laminas/laminas-i18n
+composer require laminas/laminas-escaper
+composer require laminas/laminas-i18n
 ```
 
 Change view configuration file in your project.
