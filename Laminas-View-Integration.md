@@ -8,7 +8,7 @@ Laminas Dependency Container not compatible with PSR container, so it is not sup
 
 Install composer dependency.
 ```bash
-composer require --ignore-platform-reqs laminas/laminas-view
+composer require laminas/laminas-view
 
 # laminas-form require php-intl extension installed. 
 # To skip composer from checking the extension use --ignore-platform-reqs
