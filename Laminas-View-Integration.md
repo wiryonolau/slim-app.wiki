@@ -3,7 +3,10 @@ Remember to change **\<ProjectNamespace\>** to your root namespace.
 
 By using Laminas View you can fully use Laminas Form in your project. All form helper will be available except for csrf.
 
-CsrfHelper is coupled tightly with Laminas Session which also coupled tightly with their Laminas Dependency Container.   
+Some view helper is not usable because it coupled tightly with non PSR standard library. Test and check before using it.
+
+Example:  
+**CsrfHelper** is coupled tightly with Laminas Session which also coupled tightly with their Laminas Dependency Container.   
 Laminas Dependency Container not compatible with PSR container, so it is not supported.
 
 Install composer dependency.
