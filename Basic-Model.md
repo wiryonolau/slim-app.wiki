@@ -1,7 +1,11 @@
 BaseModel Class, compatible with Laminas\Hydrator\ArraySerializableHydrator
 
 ```php
-class BaseModel {
+use Laminas\Hydrator\ArraySerializableHydrator;
+use Laminas\Stdlib\ArraySerializableInterface;
+use ReflectionClass;
+
+class BaseModel implements ArraySerializableInterface {
     public function __get(string $name) {
         $method = $this->getPropertyClassMethod("get", $name);
         if (is_null($method)) {
@@ -21,12 +25,15 @@ class BaseModel {
         }
     }
 
+    public function exchangeArray(array $data) {
+        $this->populate($data);
+    }
 
     public function getArrayCopy() : array {
         $result = [];
         $reflection = new ReflectionClass($this);
         foreach ($reflection->getProperties() as $property) {
-            if ($this->{$property->name} instanceof BaseModel) {
+            if ($this->{$property->name} instanceof ArraySerializableInterface) {
                 $result[$property->name] = $this->{$property->name}->getArrayCopy();
             } else {
                 $method = $this->getPropertyClassMethod("get", $property->name);
