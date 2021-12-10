@@ -193,17 +193,28 @@ Create LaminasPhpRendererFactory.php class in your project.
 
 namespace <ProjectNamespace>\View\Renderer\Factory;
 
-use Psr\Container\ContainerInterface;
-use Laminas\View\Resolver\TemplatePathStack;
-use Laminas\View\Renderer\PhpRenderer;
+use DI;
+use Di\Definition\Helper\DefinitionHelper;
+use Laminas\Form\ConfigProvider as LaminasFormConfigProvider;
+use Laminas\View\Helper\AbstractHelper;
 use Laminas\View\HelperPluginManager;
-use Laminas\Form\View\HelperConfig as LaminasFormHelperConfig;
+use Laminas\View\Renderer\PhpRenderer;
+use Laminas\View\Resolver\TemplatePathStack;
+use Psr\Container\ContainerInterface;
+use Laminas\Stdlib\ArrayUtils;
+use Itseasy\Translator;
+
 
 class LaminasPhpRendererFactory {
     public function __invoke(ContainerInterface $container) {
         $config = $container->get("Config")->getConfig();
         $viewConfig = $config["view"];
         $viewHelperConfig = $config["view_helpers"];
+
+        // alias for first letter capital to overwrite laminas default helper
+        foreach ($viewHelperConfig["aliases"] as $alias => $helper) {
+            $viewHelperConfig["aliases"][ucfirst($alias)] = $helper;
+        }
 
         $templateResolver = new TemplatePathStack([
             'script_paths' => [$viewConfig["template_path"]],
@@ -213,21 +224,23 @@ class LaminasPhpRendererFactory {
         // Create the renderer
         $renderer = new PhpRenderer();
         $renderer->setResolver($templateResolver);
-        $renderer->setHelperPluginManager(new HelperPluginManager($container));
 
-        $pluginManager = $renderer->getHelperPluginManager();
+        $helper_config = [];
 
-        foreach ($viewHelperConfig["aliases"] as $alias => $class) {
-            $pluginManager->setAlias($alias, $class);
+        // Include other helper
+        $helperConfigs = [
+            new LaminasFormConfigProvider(),
+        ];
+
+        foreach($helperConfigs as $helperConfig) {
+            $helper_config = ArrayUtils::merge($helper_config, $helperConfig->getViewHelperConfig());
         }
 
-        foreach ($viewHelperConfig["factories"] as $name => $factory) {
-            $pluginManager->setFactory($name, $factory);
-        }
+        // Merge laminas helper with our own helper
+        $helper_config = ArrayUtils::merge($helper_config, $viewHelperConfig);
+        $pluginManager = new HelperPluginManager($container, $helper_config);
 
-        // Include Form Helper
-        $formConfig = new LaminasFormHelperConfig();
-        $formConfig->configureServiceManager($pluginManager);
+        $renderer->setHelperPluginManager($pluginManager);
 
         return $renderer;
     }
