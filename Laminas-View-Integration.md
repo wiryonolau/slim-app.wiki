@@ -1,3 +1,5 @@
+# !!!Laminas PHPRenderer and Laminas is use by default, this step no longer neccessary!!! #
+
 To integrate with Laminas View and PhpRenderer, add below configuration and class to your project.   
 Remember to change **\<ProjectNamespace\>** to your root namespace.
 
